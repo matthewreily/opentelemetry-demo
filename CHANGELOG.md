@@ -8,7 +8,7 @@ release.
 ## Unreleased
 
 * add unit tests for payment, frontend, and product catalog services
-  ([#0000](https://github.com/open-telemetry/opentelemetry-demo/pull/0000))
+  ([#3](https://github.com/matthewreily/opentelemetry-demo/pull/3))
 * update PHP quoteservice to use 1.0.0
   ([#1236](https://github.com/open-telemetry/opentelemetry-demo/pull/1236))
 
