@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { CypressFields } from '../../utils/Cypress';
 import { Address } from '../../protos/demo';
 import { IProductCheckoutItem } from '../../types/Cart';
+import { emptyMoney } from '../../utils/Money';
 import ProductPrice from '../ProductPrice';
 import * as S from './CheckoutItem.styled';
 
@@ -20,7 +21,7 @@ const CheckoutItem = ({
       quantity,
       product: { picture, name },
     },
-    cost = { currencyCode: 'USD', units: 0, nanos: 0 },
+    cost = emptyMoney(),
   },
   address: { streetAddress = '', city = '', state = '', zipCode = '', country = '' },
 }: IProps) => {

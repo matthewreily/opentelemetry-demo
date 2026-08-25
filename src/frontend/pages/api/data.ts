@@ -5,6 +5,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import InstrumentationMiddleware from '../../utils/telemetry/InstrumentationMiddleware';
 import AdGateway from '../../gateways/rpc/Ad.gateway';
 import { Ad, Empty } from '../../protos/demo';
+import { methodNotAllowed } from '../../utils/ApiResponse';
 
 type TResponse = Ad[] | Empty;
 
@@ -18,7 +19,7 @@ const handler = async ({ method, query }: NextApiRequest, res: NextApiResponse<T
     }
 
     default: {
-      return res.status(405).send('');
+      return methodNotAllowed(res);
     }
   }
 };

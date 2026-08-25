@@ -1,23 +1,19 @@
 // Copyright The OpenTelemetry Authors
 // SPDX-License-Identifier: Apache-2.0
 
-import { ChannelCredentials } from '@grpc/grpc-js';
 import { ListProductsResponse, Product, ProductCatalogServiceClient } from '../../protos/demo';
+import { createInsecureClient, promisifyRpc } from './Rpc';
 
 const { PRODUCT_CATALOG_SERVICE_ADDR = '' } = process.env;
 
-const client = new ProductCatalogServiceClient(PRODUCT_CATALOG_SERVICE_ADDR, ChannelCredentials.createInsecure());
+const client = createInsecureClient(ProductCatalogServiceClient, PRODUCT_CATALOG_SERVICE_ADDR);
 
 const ProductCatalogGateway = () => ({
   listProducts() {
-    return new Promise<ListProductsResponse>((resolve, reject) =>
-      client.listProducts({}, (error, response) => (error ? reject(error) : resolve(response)))
-    );
+    return promisifyRpc<ListProductsResponse>(callback => client.listProducts({}, callback));
   },
   getProduct(id: string) {
-    return new Promise<Product>((resolve, reject) =>
-      client.getProduct({ id }, (error, response) => (error ? reject(error) : resolve(response)))
-    );
+    return promisifyRpc<Product>(callback => client.getProduct({ id }, callback));
   },
 });
 

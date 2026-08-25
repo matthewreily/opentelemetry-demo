@@ -7,6 +7,7 @@ import CheckoutGateway from '../../gateways/rpc/Checkout.gateway';
 import { Empty, PlaceOrderRequest } from '../../protos/demo';
 import { IProductCheckoutItem, IProductCheckout } from '../../types/Cart';
 import ProductCatalogService from '../../services/ProductCatalog.service';
+import { methodNotAllowed } from '../../utils/ApiResponse';
 
 type TResponse = IProductCheckout | Empty;
 
@@ -36,7 +37,7 @@ const handler = async ({ method, body, query }: NextApiRequest, res: NextApiResp
     }
 
     default: {
-      return res.status(405).send('');
+      return methodNotAllowed(res);
     }
   }
 };

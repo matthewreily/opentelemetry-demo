@@ -5,6 +5,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import InstrumentationMiddleware from '../../utils/telemetry/InstrumentationMiddleware';
 import CurrencyGateway from '../../gateways/rpc/Currency.gateway';
 import { Empty } from '../../protos/demo';
+import { methodNotAllowed } from '../../utils/ApiResponse';
 
 type TResponse = string[] | Empty;
 
@@ -17,7 +18,7 @@ const handler = async ({ method }: NextApiRequest, res: NextApiResponse<TRespons
     }
 
     default: {
-      return res.status(405);
+      return methodNotAllowed(res);
     }
   }
 };

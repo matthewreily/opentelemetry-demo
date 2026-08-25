@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { CypressFields } from '../../utils/Cypress';
+import { emptyMoney } from '../../utils/Money';
 import { Product } from '../../protos/demo';
 import ProductPrice from '../ProductPrice';
 import * as S from './ProductCard.styled';
@@ -15,11 +16,7 @@ const ProductCard = ({
     id,
     picture,
     name,
-    priceUsd = {
-      currencyCode: 'USD',
-      units: 0,
-      nanos: 0,
-    },
+    priceUsd = emptyMoney(),
   },
 }: IProps) => {
   return (

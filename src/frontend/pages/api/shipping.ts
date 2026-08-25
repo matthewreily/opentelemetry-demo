@@ -6,6 +6,7 @@ import InstrumentationMiddleware from '../../utils/telemetry/InstrumentationMidd
 import ShippingGateway from '../../gateways/rpc/Shipping.gateway';
 import { Address, CartItem, Empty, Money } from '../../protos/demo';
 import CurrencyGateway from '../../gateways/rpc/Currency.gateway';
+import { methodNotAllowed } from '../../utils/ApiResponse';
 
 type TResponse = Money | Empty;
 
@@ -21,7 +22,7 @@ const handler = async ({ method, query }: NextApiRequest, res: NextApiResponse<T
     }
 
     default: {
-      return res.status(405);
+      return methodNotAllowed(res);
     }
   }
 };

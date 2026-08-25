@@ -13,6 +13,7 @@ import ProductPrice from '../../../components/ProductPrice';
 import Recommendations from '../../../components/Recommendations';
 import Select from '../../../components/Select';
 import { CypressFields } from '../../../utils/Cypress';
+import { emptyMoney } from '../../../utils/Money';
 import ApiGateway from '../../../gateways/Api.gateway';
 import { Product } from '../../../protos/demo';
 import AdProvider from '../../../providers/Ad.provider';
@@ -37,7 +38,7 @@ const ProductDetail: NextPage = () => {
       name,
       picture,
       description,
-      priceUsd = { units: 0, currencyCode: 'USD', nanos: 0 },
+      priceUsd = emptyMoney(),
       categories,
     } = {} as Product,
   } = useQuery(
