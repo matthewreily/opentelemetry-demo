@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { CypressFields } from '../../utils/Cypress';
 import { IProductCartItem } from '../../types/Cart';
+import { emptyMoney } from '../../utils/Money';
 import ProductPrice from '../ProductPrice';
 import * as S from './CartDropdown.styled';
 
@@ -42,7 +43,7 @@ const CartDropdown = ({ productList, isOpen, onClose }: IProps) => {
         <S.ItemList>
           {!productList.length && <S.EmptyCart>Your shopping cart is empty</S.EmptyCart>}
           {productList.map(
-            ({ quantity, product: { name, picture, id, priceUsd = { nanos: 0, currencyCode: 'USD', units: 0 } } }) => (
+            ({ quantity, product: { name, picture, id, priceUsd = emptyMoney() } }) => (
               <S.Item key={id} data-cy={CypressFields.CartDropdownItem}>
                 <S.ItemImage src={picture} alt={name} />
                 <S.ItemDetails>

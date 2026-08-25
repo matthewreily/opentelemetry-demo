@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { CypressFields, getElementByField } from '../../utils/Cypress';
+import { addProductToCart, interceptCartRequests } from '../support/CartFlow';
 
 describe.skip('Checkout Flow', () => {
   before(() => {
-    cy.intercept('POST', '/api/cart*').as('addToCart');
-    cy.intercept('GET', '/api/cart*').as('getCart');
+    interceptCartRequests();
     cy.intercept('POST', '/api/checkout*').as('placeOrder');
   });
 
@@ -15,26 +15,12 @@ describe.skip('Checkout Flow', () => {
   });
 
   it('should create an order with two items', () => {
-    getElementByField(CypressFields.ProductCard).first().click();
-    getElementByField(CypressFields.ProductAddToCart).click();
-
-    cy.wait('@addToCart');
-    cy.wait('@getCart', { timeout: 10000 });
-    cy.wait(2000);
-
-    cy.location('href').should('match', /\/cart$/);
+    addProductToCart('first');
     getElementByField(CypressFields.CartItemCount).should('contain', '1');
 
     cy.visit('/');
 
-    getElementByField(CypressFields.ProductCard).last().click();
-    getElementByField(CypressFields.ProductAddToCart).click();
-
-    cy.wait('@addToCart');
-    cy.wait('@getCart', { timeout: 10000 });
-    cy.wait(2000);
-
-    cy.location('href').should('match', /\/cart$/);
+    addProductToCart('last');
     getElementByField(CypressFields.CartItemCount).should('contain', '2');
 
     getElementByField(CypressFields.CartIcon).click({ force: true });

@@ -6,6 +6,7 @@ import InstrumentationMiddleware from '../../utils/telemetry/InstrumentationMidd
 import RecommendationsGateway from '../../gateways/rpc/Recommendations.gateway';
 import { Empty, Product } from '../../protos/demo';
 import ProductCatalogService from '../../services/ProductCatalog.service';
+import { methodNotAllowed } from '../../utils/ApiResponse';
 
 type TResponse = Product[] | Empty;
 
@@ -25,7 +26,7 @@ const handler = async ({ method, query }: NextApiRequest, res: NextApiResponse<T
     }
 
     default: {
-      return res.status(405).send('');
+      return methodNotAllowed(res);
     }
   }
 };

@@ -3,6 +3,7 @@
 
 import Link from 'next/link';
 import { Product } from '../../protos/demo';
+import { emptyMoney } from '../../utils/Money';
 import ProductPrice from '../ProductPrice';
 import * as S from './CartItems.styled';
 
@@ -12,7 +13,7 @@ interface IProps {
 }
 
 const CartItem = ({
-  product: { id, name, picture, priceUsd = { units: 0, nanos: 0, currencyCode: 'USD' } },
+  product: { id, name, picture, priceUsd = emptyMoney() },
   quantity,
 }: IProps) => {
   return (

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { CypressFields, getElementByField } from '../../utils/Cypress';
+import { addProductToCart, interceptCartRequests } from '../support/CartFlow';
 
 describe.skip('Product Detail Page', () => {
   beforeEach(() => {
@@ -33,15 +34,8 @@ describe.skip('Product Detail Page', () => {
   });
 
   it('should add item to cart', () => {
-    cy.intercept('POST', '/api/cart*').as('addToCart');
-    cy.intercept('GET', '/api/cart*').as('getCart');
-    getElementByField(CypressFields.ProductCard).first().click();
-    getElementByField(CypressFields.ProductAddToCart).click();
-
-    cy.wait('@addToCart');
-    cy.wait('@getCart', { timeout: 10000 });
-    cy.wait(2000);
-    cy.location('href').should('match', /\/cart$/);
+    interceptCartRequests();
+    addProductToCart('first');
 
     getElementByField(CypressFields.CartItemCount).should('contain', '1');
     getElementByField(CypressFields.CartIcon).click({ force: true });

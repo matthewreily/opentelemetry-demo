@@ -1,18 +1,16 @@
 // Copyright The OpenTelemetry Authors
 // SPDX-License-Identifier: Apache-2.0
 
-import { ChannelCredentials } from '@grpc/grpc-js';
 import { CheckoutServiceClient, PlaceOrderRequest, PlaceOrderResponse } from '../../protos/demo';
+import { createInsecureClient, promisifyRpc } from './Rpc';
 
 const { CHECKOUT_SERVICE_ADDR = '' } = process.env;
 
-const client = new CheckoutServiceClient(CHECKOUT_SERVICE_ADDR, ChannelCredentials.createInsecure());
+const client = createInsecureClient(CheckoutServiceClient, CHECKOUT_SERVICE_ADDR);
 
 const CheckoutGateway = () => ({
   placeOrder(order: PlaceOrderRequest) {
-    return new Promise<PlaceOrderResponse>((resolve, reject) =>
-      client.placeOrder(order, (error, response) => (error ? reject(error) : resolve(response)))
-    );
+    return promisifyRpc<PlaceOrderResponse>(callback => client.placeOrder(order, callback));
   },
 });
 

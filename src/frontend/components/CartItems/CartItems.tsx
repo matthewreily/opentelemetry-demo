@@ -7,6 +7,7 @@ import ApiGateway from '../../gateways/Api.gateway';
 import { Address, Money } from '../../protos/demo';
 import { useCurrency } from '../../providers/Currency.provider';
 import { IProductCartItem } from '../../types/Cart';
+import { emptyMoney, NANOS_PER_UNIT } from '../../utils/Money';
 import ProductPrice from '../ProductPrice';
 import CartItem from './CartItem';
 import * as S from './CartItems.styled';
@@ -26,7 +27,7 @@ const CartItems = ({ productList, shouldShowPrice = true }: IProps) => {
     zipCode: '94043',
   };
 
-  const { data: shippingConst = { units: 0, currencyCode: 'USD', nanos: 0 } } = useQuery(['shipping',
+  const { data: shippingConst = emptyMoney() } = useQuery(['shipping',
       productList, selectedCurrency, address], () =>
     ApiGateway.getShippingCost(productList, selectedCurrency, address)
   );
@@ -35,7 +36,7 @@ const CartItems = ({ productList, shouldShowPrice = true }: IProps) => {
     const nanoSum =
       productList.reduce((acc, { product: { priceUsd: { nanos = 0 } = {} } }) => acc + Number(nanos), 0) +
         shippingConst?.nanos || 0;
-    const nanoExceed = Math.floor(nanoSum / 1000000000);
+    const nanoExceed = Math.floor(nanoSum / NANOS_PER_UNIT);
 
     const unitSum =
       productList.reduce((acc, { product: { priceUsd: { units = 0 } = {} } }) => acc + Number(units), 0) +
@@ -44,7 +45,7 @@ const CartItems = ({ productList, shouldShowPrice = true }: IProps) => {
     return {
       units: unitSum,
       currencyCode: selectedCurrency,
-      nanos: nanoSum % 1000000000,
+      nanos: nanoSum % NANOS_PER_UNIT,
     };
   }, [shippingConst?.units, shippingConst?.nanos, productList, selectedCurrency]);
 

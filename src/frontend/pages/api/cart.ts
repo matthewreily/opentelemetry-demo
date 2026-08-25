@@ -6,6 +6,7 @@ import CartGateway from '../../gateways/rpc/Cart.gateway';
 import { AddItemRequest, Empty } from '../../protos/demo';
 import ProductCatalogService from '../../services/ProductCatalog.service';
 import { IProductCart, IProductCartItem } from '../../types/Cart';
+import { methodNotAllowed } from '../../utils/ApiResponse';
 import InstrumentationMiddleware from '../../utils/telemetry/InstrumentationMiddleware';
 
 type TResponse = IProductCart | Empty;
@@ -48,7 +49,7 @@ const handler: NextApiHandler<TResponse> = async ({ method, body, query }, res) 
     }
 
     default: {
-      return res.status(405);
+      return methodNotAllowed(res);
     }
   }
 };

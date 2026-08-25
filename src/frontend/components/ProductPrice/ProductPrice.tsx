@@ -6,20 +6,22 @@ import getSymbolFromCurrency from 'currency-symbol-map';
 import { Money } from '../../protos/demo';
 import { useCurrency } from '../../providers/Currency.provider';
 import { CypressFields } from '../../utils/Cypress';
+import { moneyToNumber } from '../../utils/Money';
 
 interface IProps {
   price: Money;
 }
 
-const ProductPrice = ({ price: { units, currencyCode, nanos } }: IProps) => {
+const ProductPrice = ({ price }: IProps) => {
   const { selectedCurrency } = useCurrency();
+  const { currencyCode } = price;
 
   const currencySymbol = useMemo(
     () => getSymbolFromCurrency(currencyCode) || selectedCurrency,
     [currencyCode, selectedCurrency]
   );
 
-  const total = units + nanos / 1000000000;
+  const total = moneyToNumber(price);
 
   return (
     <span data-cy={CypressFields.ProductPrice}>
