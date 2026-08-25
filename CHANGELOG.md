@@ -8,7 +8,7 @@ release.
 ## Unreleased
 
 * [frontend] refactor duplicated gRPC, money and test helpers into shared utilities
-  ([#PR](https://github.com/open-telemetry/opentelemetry-demo/pull/PR))
+  ([#2](https://github.com/matthewreily/opentelemetry-demo/pull/2))
 * update PHP quoteservice to use 1.0.0
   ([#1236](https://github.com/open-telemetry/opentelemetry-demo/pull/1236))
 
