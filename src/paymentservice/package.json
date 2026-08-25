@@ -5,7 +5,7 @@
   "repository": "https://github.com/opentelemetry/opentelemetry-demo",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "jest",
     "lint": "semistandard *.js",
     "start": "node --require ./opentelemetry.js index.js"
   },
@@ -30,5 +30,8 @@
     "pino": "8.16.1",
     "simple-card-validator": "1.1.0",
     "uuid": "9.0.1"
+  },
+  "devDependencies": {
+    "jest": "29.7.0"
   }
 }
