@@ -16,9 +16,9 @@ return function (ContainerBuilder $containerBuilder) {
     $containerBuilder->addDefinitions([
         SettingsInterface::class => function () {
             return new Settings([
-                'displayErrorDetails' => true, // Should be set to false in production
-                'logError'            => false,
-                'logErrorDetails'     => false,
+                'displayErrorDetails' => filter_var(getenv('QUOTE_SERVICE_DISPLAY_ERROR_DETAILS') ?: 'false', FILTER_VALIDATE_BOOLEAN),
+                'logError'            => true,
+                'logErrorDetails'     => true,
                 'logger' => [
                     'name' => 'slim-app',
                     'path' => 'php://stdout',

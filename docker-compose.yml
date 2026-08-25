@@ -329,7 +329,7 @@ services:
           memory: 50M
     ports:
       - "${ENVOY_PORT}:${ENVOY_PORT}"
-      - 10000:10000
+      - "127.0.0.1:10000:10000"                                            # Envoy admin interface (localhost only)
     environment:
       - FRONTEND_PORT
       - FRONTEND_HOST
