@@ -6,6 +6,7 @@
 
 declare(strict_types=1);
 
+use App\Application\Settings\SettingsInterface;
 use DI\Bridge\Slim\Bridge;
 use DI\ContainerBuilder;
 use OpenTelemetry\API\Globals;
@@ -50,7 +51,12 @@ $routes($app);
 $app->addBodyParsingMiddleware();
 
 // Add Error Middleware
-$errorMiddleware = $app->addErrorMiddleware(true, true, true);
+$appSettings = $container->get(SettingsInterface::class);
+$errorMiddleware = $app->addErrorMiddleware(
+    $appSettings->get('displayErrorDetails'),
+    $appSettings->get('logError'),
+    $appSettings->get('logErrorDetails')
+);
 Loop::get()->addSignal(SIGTERM, function() {
     exit;
 });
