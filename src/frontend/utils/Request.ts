@@ -26,9 +26,19 @@ const request = async <T>({
 
   const responseText = await response.text();
 
-  if (!!responseText) return JSON.parse(responseText);
+  if (!response.ok) {
+    const responseDetails = responseText ? `: ${responseText}` : '';
+    throw new Error(`${method} ${url} failed with ${response.status}${responseDetails}`);
+  }
 
-  return undefined as unknown as T;
+  if (!responseText) return undefined as unknown as T;
+
+  try {
+    return JSON.parse(responseText);
+  } catch (error) {
+    const parseError = error instanceof Error ? error.message : String(error);
+    throw new Error(`${method} ${url} returned invalid JSON: ${parseError}`);
+  }
 };
 
 export default request;

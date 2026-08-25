@@ -19,7 +19,7 @@ var (
 	GroupID         = "accountingservice"
 )
 
-func StartConsumerGroup(ctx context.Context, brokers []string, log *logrus.Logger) error {
+func StartConsumerGroup(ctx context.Context, brokers []string, log *logrus.Logger) (err error) {
 	saramaConfig := sarama.NewConfig()
 	saramaConfig.Version = ProtocolVersion
 	// So we can know the partition and offset of messages.
@@ -30,14 +30,20 @@ func StartConsumerGroup(ctx context.Context, brokers []string, log *logrus.Logge
 	if err != nil {
 		return err
 	}
+	defer func() {
+		if closeErr := consumerGroup.Close(); err == nil {
+			err = closeErr
+		}
+	}()
 
 	handler := groupHandler{
 		log: log,
 	}
 
-	err = consumerGroup.Consume(ctx, []string{Topic}, &handler)
-	if err != nil {
-		return err
+	for ctx.Err() == nil {
+		if err := consumerGroup.Consume(ctx, []string{Topic}, &handler); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -57,7 +63,10 @@ func (g *groupHandler) Cleanup(_ sarama.ConsumerGroupSession) error {
 func (g *groupHandler) ConsumeClaim(session sarama.ConsumerGroupSession, claim sarama.ConsumerGroupClaim) error {
 	for {
 		select {
-		case message := <-claim.Messages():
+		case message, ok := <-claim.Messages():
+			if !ok {
+				return nil
+			}
 			orderResult := pb.OrderResult{}
 			err := proto.Unmarshal(message.Value, &orderResult)
 			if err != nil {

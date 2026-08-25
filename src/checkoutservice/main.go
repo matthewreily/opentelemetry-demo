@@ -257,7 +257,10 @@ func (cs *checkoutService) PlaceOrder(ctx context.Context, req *pb.PlaceOrderReq
 	shippingTrackingAttribute := attribute.String("app.shipping.tracking.id", shippingTrackingID)
 	span.AddEvent("shipped", trace.WithAttributes(shippingTrackingAttribute))
 
-	_ = cs.emptyUserCart(ctx, req.UserId)
+	if err := cs.emptyUserCart(ctx, req.UserId); err != nil {
+		log.Warnf("failed to empty cart for user %q: %+v", req.UserId, err)
+		span.AddEvent("error", trace.WithAttributes(attribute.String("exception.message", err.Error())))
+	}
 
 	orderResult := &pb.OrderResult{
 		OrderId:            orderID.String(),
