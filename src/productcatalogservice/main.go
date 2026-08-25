@@ -149,7 +149,9 @@ func main() {
 
 	pb.RegisterProductCatalogServiceServer(srv, svc)
 	healthpb.RegisterHealthServer(srv, svc)
-	srv.Serve(ln)
+	if err := srv.Serve(ln); err != nil {
+		log.Fatalf("gRPC Serve: %v", err)
+	}
 }
 
 type productCatalog struct {

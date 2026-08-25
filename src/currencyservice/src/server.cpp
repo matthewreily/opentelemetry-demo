@@ -43,7 +43,7 @@ namespace nostd       = opentelemetry::nostd;
 
 namespace
 {
-  std::unordered_map<std::string, double> currency_conversion
+  const std::unordered_map<std::string, double> currency_conversion
   {
     {"EUR", 1.0},
     {"USD", 1.1305},
@@ -121,7 +121,7 @@ class CurrencyService final : public oteldemo::CurrencyService::Service
 
     span->AddEvent("Processing supported currencies request");
 
-    for (auto &code : currency_conversion) {
+    for (const auto &code : currency_conversion) {
       response->add_currency_codes(code.first);
     }
 
@@ -185,13 +185,30 @@ class CurrencyService final : public oteldemo::CurrencyService::Service
       // Do the conversion work
       Money from = request->from();
       string from_code = from.currency_code();
-      double rate = currency_conversion[from_code];
+      auto from_rate = currency_conversion.find(from_code);
+      if (from_rate == currency_conversion.end() || from_rate->second == 0) {
+        span->AddEvent("Conversion failed: unknown source currency");
+        span->SetStatus(StatusCode::kError);
+        span->End();
+        return Status(
+          grpc::StatusCode::INVALID_ARGUMENT,
+          "unknown currency code: " + from_code);
+      }
+      double rate = from_rate->second;
       double one_euro = getDouble(from) / rate ;
 
       string to_code = request->to_code();
-      double to_rate = currency_conversion[to_code];
+      auto to_rate = currency_conversion.find(to_code);
+      if (to_rate == currency_conversion.end() || to_rate->second == 0) {
+        span->AddEvent("Conversion failed: unknown target currency");
+        span->SetStatus(StatusCode::kError);
+        span->End();
+        return Status(
+          grpc::StatusCode::INVALID_ARGUMENT,
+          "unknown currency code: " + to_code);
+      }
 
-      double final = one_euro * to_rate;
+      double final = one_euro * to_rate->second;
       getUnitsAndNanos(*response, final);
       response->set_currency_code(to_code);
 

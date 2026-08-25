@@ -7,6 +7,7 @@
 use OpenTelemetry\API\Globals;
 use OpenTelemetry\API\Trace\Span;
 use OpenTelemetry\API\Trace\SpanKind;
+use OpenTelemetry\API\Trace\StatusCode;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Log\LoggerInterface;
@@ -32,12 +33,15 @@ function calculateQuote($jsonObject): float
         $childSpan->setAttribute('app.quote.cost.total', $quote);
 
         $childSpan->addEvent('Quote calculated, returning its value');
-    } catch (\Exception $exception) {
+    } catch (\Throwable $exception) {
         $childSpan->recordException($exception);
+        $childSpan->setStatus(StatusCode::STATUS_ERROR, $exception->getMessage());
+        throw $exception;
     } finally {
         $childSpan->end();
-        return $quote;
     }
+
+    return $quote;
 }
 
 return function (App $app) {

@@ -74,7 +74,9 @@ impl ShippingService for ShippingServer {
         span.set_attribute(semcov::trace::RPC_SYSTEM.string(RPC_SYSTEM_GRPC));
 
         span.add_event("Processing get quote request".to_string(), vec![]);
-        span.set_attribute(KeyValue::new("app.shipping.zip_code", request_message.address.unwrap().zip_code));
+        if let Some(address) = request_message.address {
+            span.set_attribute(KeyValue::new("app.shipping.zip_code", address.zip_code));
+        }
 
         let cx = Context::current_with_span(span);
         let q = match create_quote_from_count(itemct)
